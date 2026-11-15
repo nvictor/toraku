@@ -74,9 +74,24 @@ jobs:
 
       - name: Create DMG
         run: |
-          hdiutil create -volname "Toraku" \
-            -srcfolder "build/Toraku.app" \
-            -ov -format UDZO "build/Toraku.dmg"
+          rm -rf build/dmg-staging "build/Toraku.dmg"
+          mkdir -p build/dmg-staging
+          ditto "build/Toraku.app" "build/dmg-staging/Toraku.app"
+          ln -s /Applications build/dmg-staging/Applications
+          for attempt in 1 2 3; do
+            if hdiutil create -volname "Toraku" \
+              -srcfolder "build/dmg-staging" \
+              -fs HFS+ -ov -format UDZO "$PWD/build/Toraku.dmg"; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              echo "hdiutil failed after 3 attempts" >&2
+              exit 1
+            fi
+            echo "hdiutil attempt $attempt failed, retrying"
+            sleep 5
+          done
+          ls -la "build/Toraku.dmg"
 
       - name: Generate Sparkle appcast
         env:
