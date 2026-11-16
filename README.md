@@ -50,3 +50,5 @@ clock, so if an event starts at 10:00 and you press Play at 10:15, Toraku shows
 When a segment has a `music` path, Toraku plays that MP3 with a 2-second fade in
 and fade out. Relative music paths are resolved from the loaded schedule file's
 folder.
+
+Requires macOS 26.2 or later and Apple Silicon.
